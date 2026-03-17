@@ -1,0 +1,202 @@
+= Document de réponses – BTS SIO
+:toc: left
+:toc-title: Table des matières
+:sectnums:
+:icons: font
+:source-highlighter: highlight.js
+
+== Mission 1 – Gestion des demandes d'insémination
+
+=== Question 1.2
+
+On va chercher le nom, l'identifiant et le numéro IE dans la case *Taureau*, puis on les recopie sans rien changer car ils sont déjà prêts.
+On prend aussi le nom de la race dans la case *Race*, qu'on peut raccourcir si on manque de place sur la paillette.
+Pour la date, on la récupère dans la case *Collecte* et on la transforme pour la mettre dans le bon sens `jour,mois,année` afin qu'elle soit lisible.
+Enfin, on prend le numéro de lot dans la case *Lot* et on le recopie tel quel sans y toucher pour garantir le bon suivi du produit.
+
+=== Question 1.3
+
+[source,sql]
+----
+SELECT TypePaillette, Tarif.prixPaillette
+FROM TypePaillette
+JOIN Tarif ON TypePaillette.id = Tarif.idTypePaillette
+WHERE Tarif.idNationalTaureau = 'FR0103015562';
+----
+
+* `SELECT` : pour choisir d'afficher le nom et le prix
+* `FROM` : pour chercher dans la table
+* `JOIN` : pour associer la table des tarifs avec celle des types de paillettes grâce à leur identifiant ID
+* `WHERE` : permet de ne garder que les prix qui concernent le taureau `FR0103015562`
+
+=== Question 1.4
+
+[source,sql]
+----
+SELECT T.idNational, T.nom, SUM(L.stockRestant) AS stockTotal
+FROM Taureau T
+JOIN Lot L ON T.idNational = L.idNationalTaureau
+GROUP BY T.idNational, T.nom
+ORDER BY stockTotal ASC;
+----
+
+=== Question 1.5
+
+----
+Vache (numIdentification, nom, #idAdherent)
+Vehicule (immatriculation, marque, modele, dateAchat)
+Secteur (id, nom, description)
+Inseminateur (numLicence, nom, prenom, #idSecteur, #immatVehicule, telPortable)
+Demande_Insemination (id, dateDemande, dateHeureActuelle, temperature, compteRendu,
+    #numLicence, #numIdentificationVache, #idNationalTaureau,
+    #idTypePaillette, #dateCollecteLot, #numLot)
+----
+
+=== Question 1.6
+
+_(voir documentation associée)_
+
+== Mission 2
+
+=== Question 2.1
+
+==== 3.b – Le mauvais véhicule
+
+*L'erreur :* L'utilisateur choisit un véhicule qui n'existe pas ou qui est en panne.
+
+*Le résultat :* L'appli affiche un message _"Véhicule non disponible"_ et le renvoie au début du formulaire pour en choisir un autre.
+
+==== 5.a – Le kilométrage illogique
+
+*L'erreur :* L'utilisateur tape un chiffre de fin (ex : 100 km) plus petit que celui du début (ex : 150 km). C'est impossible.
+
+*Le résultat :* L'appli affiche _"Erreur de saisie"_ et bloque la validation tant que le chiffre n'est pas corrigé.
+
+==== 5.b – La mémoire pleine
+
+*L'erreur :* Le téléphone n'a plus de place pour enregistrer la tournée.
+
+*Le résultat :* L'appli prévient que l'enregistrement a échoué et demande à l'utilisateur de libérer de l'espace sur son téléphone.
+
+=== Question 2.2
+
+[source,java]
+----
+@Override
+public void onCreate(SQLiteDatabase db) {
+    String strReq = "CREATE TABLE inseminateur("
+        + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        + "nom TEXT, "
+        + "prenom TEXT)";
+    db.execSQL(strReq);
+
+    strReq = "CREATE TABLE vehicule("
+        + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        + "immat TEXT, "
+        + "marque TEXT, "
+        + "modele TEXT, "
+        + "dateAchat TEXT)";
+    db.execSQL(strReq);
+
+    strReq = "CREATE TABLE histoKm("
+        + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        + "date TEXT, "
+        + "kmDebut INTEGER, "
+        + "kmFin INTEGER, "
+        + "idInsemin INTEGER, "
+        + "idVehicule INTEGER, "
+        + "FOREIGN KEY(idInsemin) REFERENCES inseminateur(id), "
+        + "FOREIGN KEY(idVehicule) REFERENCES vehicule(id))";
+    db.execSQL(strReq);
+}
+----
+
+=== Question 2.3
+
+*Risque Confidentialité :* Un tiers qui peut accéder physiquement au téléphone peut lire la base SQLite (données éleveurs, stocks).
+
+*Solution :* Chiffrement intégral de l'appareil ou utilisation de SQLCipher pour chiffrer la base de données.
+
+*Risque Intégrité :* Modification malveillante des relevés kilométriques.
+
+*Solution :* Mise en place d'un MDM (Mobile Device Management) pour verrouiller l'appareil à distance et restreindre l'installation d'applications tierces.
+
+=== Question 2.4 – Sécurité de l'authentification
+
+Le stockage en clair (`String password`) est une faille majeure : en cas de compromission, tous les comptes sont exposés.
+
+*Recommandations :*
+
+. Ne jamais stocker le mot de passe, mais uniquement son empreinte (hash) salée (ex : bcrypt).
+. Utiliser le protocole HTTPS pour la transmission afin d'éviter les interceptions.
+
+== Mission 3 – Gestion des tournées
+
+=== Question 3.1 – Programmation Orientée Objet
+
+==== 3.1.1
+
+Il s'agit du mécanisme de *surcharge* (_overloading_). Les méthodes ont le même nom mais une signature différente (paramètres différents).
+
+==== 3.1.2
+
+[source,java]
+----
+public String getCoordGPS() {
+    return this.latitude + " " + this.longitude;
+}
+----
+
+==== 3.1.3
+
+[source,java]
+----
+public ArrayList<Adherent> getAdherents() {
+    ArrayList<Adherent> listeAdherents = new ArrayList<Adherent>();
+    for (Visite v : laTournee.getLesVisites()) {
+        if (!listeAdherents.contains(v.getLeAdherent())) {
+            listeAdherents.add(v.getLeAdherent());
+        }
+    }
+    return listeAdherents;
+}
+----
+
+==== 3.1.4
+
+[source,java]
+----
+public float montantAFacturer() {
+    float total = 0;
+    for (PrestationVisite pv : lesPrestationsVisite) {
+        total += pv.getNombreActes() * pv.getLeTypePrestation().getPrixForfaitaire();
+    }
+    return total;
+}
+----
+
+=== Question 3.2 – Tests Unitaires JUnit
+
+[source,java]
+----
+// Dans setUp()
+v1 = new Visite(adh1, "09:00");
+v1.ajouterPrestationVisite(tp1, 3); // 3 * 100 = 300
+v1.ajouterPrestationVisite(tp2, 1); // 1 * 10  = 10  -> Total v1 = 310
+
+v2 = new Visite(adh2, "10:30");
+v2.ajouterPrestationVisite(tp1, 1); // 1 * 100 = 100 -> Total v2 = 100
+
+// Dans testCATournee()
+assertEquals(0,   gt.CATournee(), 0); // Initial
+gt.ajouterVisite(v1);
+assertEquals(310, gt.CATournee(), 0); // Après ajout v1
+gt.ajouterVisite(v2);
+assertEquals(410, gt.CATournee(), 0); // Final
+----
+
+=== Question 3.3 – Cybersécurité des API
+
+Une attaque *Man-in-the-Middle (MitM)* permet à un attaquant de se placer entre le mobile et le serveur pour lire ou modifier les données de synchronisation.
+
+Pour s'en prémunir, il faut exiger l'utilisation du protocole *TLS* (via HTTPS) avec un certificat valide côté serveur.
