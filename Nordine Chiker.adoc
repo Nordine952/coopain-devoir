@@ -1,0 +1,135 @@
+= Correction Personnalisée - TP Étude de Cas Coopain
+:author: Correction pour M. Nordine Chiker
+:toc: left
+:toc-title: Sommaire
+:icons: font
+
+Bonjour M. Chiker.
+
+Le travail fourni sur l'étude de cas Coopain est structuré. L'implémentation Java, l'analyse des risques en cybersécurité et la modélisation sont faits. Cependant, le rendu est incomplet : la question 1.1, les questions de synthèse et le prototype pratique sont absents.
+
+**Rappel impératif :** L'intégralité de ces réponses écrites, les corrections à apporter, ainsi que les parties manquantes devront faire l'objet d'une validation orale stricte avec M. Robert. Cette étape est indispensable pour confirmer votre maîtrise technique des concepts et valider vos acquis.
+
+Voici le détail factuel de la correction.
+
+---
+
+== Mission 1 : Gestion des demandes d'insémination
+
+=== Question 1.1 — Règle de gestion
+[WARNING]
+.Erreur - Travail non rendu
+====
+La réponse à cette question (déduction de la règle de gestion via la requête SQL) est absente de votre document.
+====
+
+=== Question 1.2 — Provenance des informations
+**Votre réponse :** Explications textuelles sur le taureau, la race, la date et le lot.
+
+[WARNING]
+.Remarque - Incomplet
+====
+L'analyse des champs cités est correcte (notamment la transformation de la date). Cependant, votre analyse omet plusieurs informations critiques de l'étiquette : le code-barres (qui nécessite une concaténation complexe), le N° d'agrément du CCS, le N° IE et le quantième.
+====
+
+=== Questions 1.3 et 1.4 — Requêtes SQL (Tarifs et Stocks)
+**Votre réponse :** Requêtes utilisant `JOIN` et `SUM`.
+
+[WARNING]
+.Remarque - Syntaxe et Optimisation
+====
+* **Requête 1.3 :** Une erreur de syntaxe est présente dans le `SELECT`. Vous demandez d'afficher `TypePaillette` (qui est le nom de la table) au lieu de l'attribut `TypePaillette.libelle`.
+* **Requête 1.4 :** L'utilisation d'un `JOIN` classique exclut les taureaux dont le stock est de zéro. L'utilisation d'un `LEFT JOIN` est la pratique attendue pour obtenir un inventaire complet. À retenir pour les futures évaluations.
+====
+
+=== Question 1.5 — Modèle relationnel
+**Votre réponse :** Schéma textuel des tables (`Vache`, `Vehicule`, `Secteur`, `Inseminateur`, `Demande_Insemination`) avec clés.
+
+[NOTE]
+.Évaluation - Validé
+====
+La modélisation est correcte. Les nouvelles entités et les clés étrangères nécessaires pour lier la demande à l'adhérent et au lot sont bien identifiées.
+====
+
+== Mission 2 : Nouvelles fonctionnalités (MobiSemin)
+
+=== Question 2.1 — Scénarios d'erreur
+**Votre réponse :** Scénarios sur le mauvais véhicule, le kilométrage illogique et la mémoire pleine.
+
+[NOTE]
+.Évaluation - Conforme
+====
+Les scénarios alternatifs d'erreur métier sont pertinents et bien détaillés.
+====
+
+=== Question 2.2 — Base de données SQLite (`onCreate`)
+**Votre réponse :** Requêtes `CREATE TABLE` pour `inseminateur`, `vehicule` et `histoKm`.
+
+[NOTE]
+.Évaluation - Validé
+====
+La syntaxe SQLite est exacte. La définition des clés primaires (`AUTOINCREMENT`) et des clés étrangères dans `histoKm` est correcte.
+====
+
+=== Questions 2.3 et 2.4 — Cybersécurité (DICP et OWASP)
+**Votre réponse :** Chiffrement intégral/SQLCipher, MDM, Hachage salé (bcrypt) et HTTPS.
+
+[NOTE]
+.Évaluation - Validé
+====
+L'analyse des risques locaux et réseau est factuelle et précise. Les solutions de remédiation correspondent exactement aux standards de sécurité professionnels attendus.
+====
+
+== Mission 3 : Gestion des tournées des inséminateurs
+
+=== Question 3.1 — Programmation Orientée Objet
+**Vos réponses :** Surcharge, méthodes `getCoordGPS`, `getAdherents` et `montantAFacturer`.
+
+[NOTE]
+.Évaluation - Validé
+====
+* **Surcharge et `getCoordGPS` :** Les définitions et implémentations sont exactes.
+* **`getAdherents` :** La logique est correcte. L'utilisation de `!listeAdherents.contains(...)` pour éviter les doublons est la bonne approche. À reproduire en Edc BTS.
+* **`montantAFacturer` :** Le calcul (`nombre d'actes * prix forfaitaire`) démontre une bonne compréhension de la navigation entre les classes.
+====
+
+=== Question 3.2 — Tests unitaires (JUnit)
+**Votre réponse :** Implémentation du test `testCATournee` avec vérifications successives.
+
+[NOTE]
+.Évaluation - Conforme
+====
+Le scénario itératif est respecté. Les montants calculés (0, 310, 410) sont exacts et correctement vérifiés par les assertions.
+====
+
+=== Question 3.3 — Cybersécurité des API (MITM)
+**Votre réponse :** Attaque Man-in-the-Middle et parade via TLS (HTTPS).
+
+[NOTE]
+.Évaluation - Validé
+====
+Le mécanisme d'interception et le protocole de sécurisation réseau sont bien identifiés.
+====
+
+---
+
+== Missions 4, 5 et Questions de synthèse
+
+[WARNING]
+.Erreur - Travaux non rendus
+====
+Plusieurs éléments obligatoires sont manquants :
+* **Questions de synthèse :** Les réponses aux 10 questions théoriques sont absentes.
+* **Prototype applicatif :** Aucune trace du développement pratique (Missions 4 et 5 sous JavaFX / Hibernate).
+====
+
+== Conclusion
+
+Note estimée : **12 / 20**
+
+Le travail écrit (SQL, POO Java, Cybersécurité) est rigoureux et propre. La note est cependant pénalisée par les sections non traitées (synthèse théorique et prototype).
+
+Pour valider définitivement vos compétences sur cette étude de cas, vous devez impérativement :
+- Rédiger la partie synthèse manquante.
+- Présenter plus tôt le fonctionnement de votre prototype (JavaFX / Hibernate) pour les missions 4 et 5.
+- Contacter M. Robert pour passer l'entretien oral obligatoire sur ce rendu.
